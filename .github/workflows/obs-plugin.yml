@@ -1,0 +1,28 @@
+name: OBS plugin
+
+on:
+  push:
+    paths: ["obs-plugin/**", ".github/workflows/obs-plugin.yml"]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    defaults:
+      run:
+        working-directory: obs-plugin
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar (descarga OBS y dependencias)
+        run: cmake --preset windows-x64 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF
+      - name: Compilar
+        run: cmake --build build_x64 --config Release --parallel
+      - name: Instalar
+        run: cmake --install build_x64 --config Release --prefix "${{ github.workspace }}/obs-plugin/release"
+      - name: Ver contenido
+        shell: pwsh
+        run: Get-ChildItem -Recurse release | Select-Object -ExpandProperty FullName
+      - uses: actions/upload-artifact@v4
+        with:
+          name: camara-obs-plugin-windows
+          path: obs-plugin/release/**
